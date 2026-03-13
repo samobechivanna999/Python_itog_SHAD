@@ -9,6 +9,8 @@ from sqlalchemy.ext.asyncio import (
 )
 
 from src.models.base import BaseModel
+from src.models.books import Book  # noqa: F401 - регистрация в metadata
+from src.models.sellers import Seller  # noqa: F401 - регистрация в metadata
 
 from .settings import settings
 
