@@ -4,6 +4,7 @@ from fastapi import APIRouter, Depends, Response, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.configurations.database import get_async_session
+from src.routers.v1.auth import get_current_user
 from src.schemas import IncomingBook, PatchBook, ReturnedAllBooks, ReturnedBook
 from src.services import BookService
 
@@ -19,9 +20,12 @@ async def get_all_books(session: DBSession):
 
 
 @books_router.post("/", response_model=ReturnedBook, status_code=status.HTTP_201_CREATED)
-async def create_book(book: IncomingBook, session: DBSession):
+async def create_book(
+    book: IncomingBook,
+    session: DBSession,
+    _user: Annotated[dict, Depends(get_current_user)],
+):
     new_book = await BookService(session).add_book(book)
-
     return new_book
 
 
@@ -45,8 +49,12 @@ async def delete_book(book_id: int, session: DBSession):
 
 
 @books_router.put("/{book_id}", response_model=ReturnedBook)
-async def update_book(book_id: int, new_book_data: ReturnedBook, session: DBSession):
-
+async def update_book(
+    book_id: int,
+    new_book_data: ReturnedBook,
+    session: DBSession,
+    _user: Annotated[dict, Depends(get_current_user)],
+):
     updated_book = await BookService(session).update_book(book_id, new_book_data)
 
     if not updated_book:

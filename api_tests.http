@@ -1,53 +1,94 @@
-# Набор тестов для эндпоинтов которые можно запустить
-# в VSCode с помощью плагина  REST Client
-# Найти можно по идентификатору: humao.rest-client
-# Tunder Client не позволяет свободно импортировать-экспортировать записи,
-# поэтому перешел на этот плагин. Он тоже хорош :-)
+# Набор тестов для эндпоинтов (REST Client / Postman)
+# Для POST /books и PUT /books и GET /seller/{id} нужен JWT (см. раздел Token).
 
-# Создаем книгу
-POST http://localhost:8000/api/v1/books/ HTTP/1.1
+# ========== Token (JWT) ==========
+# Сначала создайте продавца (POST /seller), затем получите токен:
+POST http://localhost:8000/api/v1/token/ HTTP/1.1
 Content-Type: application/json
 
 {
-    "title": "Clean Architecture",
-    "author": " Robert Martin",
-    "count_pages": 300,
-    "year": 2025
+    "email": "seller@example.com",
+    "password": "your_password"
+}
+
+### (подставьте полученный access_token в запросы ниже)
+# @name token
+# @token = {{token.response.body.access_token}}
+
+# ========== Продавцы ==========
+# Регистрация продавца
+POST http://localhost:8000/api/v1/seller/ HTTP/1.1
+Content-Type: application/json
+
+{
+    "first_name": "Max",
+    "last_name": "Bekaryukov",
+    "e_mail": "seller@example.com",
+    "password": "your_password"
 }
 
 ###
+# Список продавцов (password не возвращается)
+GET http://localhost:8000/api/v1/seller/ HTTP/1.1
 
-# Получаем список книг
+###
+# Данные продавца и его книги (требуется Authorization: Bearer <token>)
+GET http://localhost:8000/api/v1/seller/1 HTTP/1.1
+Authorization: Bearer YOUR_ACCESS_TOKEN_HERE
+
+###
+# Обновление продавца (без пароля и книг)
+PUT http://localhost:8000/api/v1/seller/1 HTTP/1.1
+Content-Type: application/json
+
+{
+    "first_name": "New",
+    "last_name": "Name"
+}
+
+###
+# Удаление продавца (и его книг)
+DELETE http://localhost:8000/api/v1/seller/1 HTTP/1.1
+
+# ========== Книги ==========
+# Создание книги (требуется Authorization: Bearer <token>, обязателен seller_id)
+POST http://localhost:8000/api/v1/books/ HTTP/1.1
+Content-Type: application/json
+Authorization: Bearer YOUR_ACCESS_TOKEN_HERE
+
+{
+    "title": "Clean Architecture",
+    "author": "Robert Martin",
+    "count_pages": 300,
+    "year": 2025,
+    "seller_id": 1
+}
+
+###
+# Список книг (в ответе есть seller_id)
 GET http://localhost:8000/api/v1/books/ HTTP/1.1
 
 ###
-
-# Получаем одну книгу по ее ИД
+# Одна книга по ИД
 GET http://localhost:8000/api/v1/books/1 HTTP/1.1
 
 ###
-
-# Удаляем книгу
-DELETE http://localhost:8000/api/v1/books/1 HTTP/1.1
-
-###
-
-# Обновляем поля в данных о книге
+# Обновление книги (требуется Authorization: Bearer <token>)
 PUT http://localhost:8000/api/v1/books/1 HTTP/1.1
 Content-Type: application/json
+Authorization: Bearer YOUR_ACCESS_TOKEN_HERE
 
 {
     "id": 1,
     "title": "Clean Code",
     "author": "Robert Martin",
     "year": 2022,
-    "pages": 310
+    "pages": 310,
+    "seller_id": 1
 }
 
 ###
-
-
-# Обновляем поля в данных о книге
+# Частичное обновление книги
 PATCH http://localhost:8000/api/v1/books/1 HTTP/1.1
 Content-Type: application/json
 
@@ -55,5 +96,9 @@ Content-Type: application/json
     "title": "Mziri",
     "pages": 310
 }
+
+###
+# Удаление книги
+DELETE http://localhost:8000/api/v1/books/1 HTTP/1.1
 
 ###
